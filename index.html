@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlowRubric｜免上傳 User Flow 畫布與 AI UX 稽核工具</title>
+  <meta name="description" content="FlowRubric（by CraftForGood）是 100% 瀏覽器本地運作的互動 User Flow 畫布與 UX 稽核準則工具。免上傳、免 API Key，網頁直接瀏覽 Flow 並自動合併 ≤10 張拼圖，兼容 Gemini、ChatGPT、Claude 等任何支援圖片的 AI 工具。" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' blob: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none';" />
+  <meta name="theme-color" content="#1B4B4E" />
+  <link rel="canonical" href="https://craftforgood.github.io/flowrubric/" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231B4B4E'/%3E%3Crect x='5' y='8' width='8' height='16' rx='2' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Crect x='19' y='8' width='8' height='16' rx='2' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Cpath d='M13 16h6' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <!-- Open Graph / Twitter Card -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="zh_Hant" />
+  <meta property="og:site_name" content="FlowRubric" />
+  <meta property="og:url" content="https://craftforgood.github.io/flowrubric/" />
+  <meta property="og:title" content="FlowRubric｜免上傳 User Flow 畫布與 AI UX 稽核工具" />
+  <meta property="og:description" content="100% 本地零上傳！直接在網頁瀏覽互動 User Flow 畫布，自動合併 ≤10 張拼圖，兼容 Gemini、ChatGPT、Claude 或任何支援圖片的 AI 工具，零 API Key。" />
+  <meta property="og:image" content="https://craftforgood.github.io/flowrubric/assets/hero-flowrubric.jpg" />
+  <meta property="og:image:width" content="1152" />
+  <meta property="og:image:height" content="864" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="FlowRubric｜免上傳 User Flow 畫布與 AI UX 稽核工具" />
+  <meta name="twitter:description" content="將截圖變成互動 User Flow 畫布與 UX 稽核報告。100% 瀏覽器本地處理、嚴格 ≤10 張拼圖、適用所有 AI 工具。" />
+  <meta name="twitter:image" content="https://craftforgood.github.io/flowrubric/assets/hero-flowrubric.jpg" />
+
+  <!-- Structured Data (JSON-LD) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "FlowRubric",
+        "alternateName": "FlowRubric — User Flow 畫布與 UX 稽核準則工具",
+        "applicationCategory": "DesignApplication",
+        "operatingSystem": "macOS, Windows, Linux (Chrome, Safari, Edge, Firefox)",
+        "inLanguage": "zh-Hant",
+        "url": "https://craftforgood.github.io/flowrubric/",
+        "image": "https://craftforgood.github.io/flowrubric/assets/hero-flowrubric.jpg",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "creator": {
+          "@type": "Organization",
+          "name": "CraftForGood"
+        },
+        "description": "100% 瀏覽器本地運作的互動 User Flow 畫布與 UX 稽核準則工具。免上傳、零 API Key，網頁即睇 Flow 並自動合併 ≤10 張拼圖，兼容 Gemini、ChatGPT、Claude 等所有支援圖片的 AI 工具，並可選填匯出 Markdown、JSON 或 Obsidian .canvas。"
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "我的截圖會被上傳到伺服器嗎？真的 100% 安全嗎？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "絕對不會。FlowRubric 透過嚴格的瀏覽器安全政策（Content-Security-Policy: connect-src 'none'）在技術層面封鎖所有對外網絡請求，所有圖片解壓、畫布渲染與自動拼圖完全只在你的瀏覽器記憶體內完成。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "為什麼自動合併拼圖會限制在 10 張以內？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "因為大多數 AI 工具（包括 Gemini、ChatGPT、Claude）單次對話上載圖片的常見上限約為 10 張（或更少時最穩定）。FlowRubric 會根據截圖總數自動調整網格（2×2、4×4 或 5×5），超過 250 張則自動分批，確保每一批永遠 ≤10 張拼圖。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "一定要安裝 Obsidian 才能瀏覽 User Flow 嗎？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "完全不需要。FlowRubric 直接在網頁內嵌入完整的互動 User Flow 畫布，支援平移、縮放、自動適配（Fit）、泳道分組與點擊查看嚴重度與改善建議。Obsidian .canvas 只是供進階用戶選擇性備份之用。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "支援哪些檔案格式與匯入方式？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "支援拖放或選擇多張 PNG、JPG、JPEG、WebP 圖片、整個資料夾（依子資料夾自動分泳道），以及由 Flowsnap 或 Framesnip 匯出的 .zip 壓縮檔（支援讀取 manifest.json 自動排序）。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "為什麼不需要輸入 API Key 也能做 AI UX 稽核？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "FlowRubric 採用零成本的「拼圖 → 複製通用 Prompt → 貼上 JSON」工作流，你可以將本機產生的拼圖與結構化 Prompt 貼到任何已登入的 AI 對話視窗（Gemini、ChatGPT、Claude 等），再把 AI 回傳的 JSON 貼回來即可即時渲染報告，無須綁卡或外洩任何 API Key。"
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <!-- Minimal Sticky Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <a class="brand" href="#top" aria-label="FlowRubric 首頁">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2.5" y="4" width="6.5" height="16" rx="1.6"/>
+            <rect x="15" y="4" width="6.5" height="16" rx="1.6"/>
+            <path d="M9 12h6"/>
+            <polyline points="12.5 9.5 15 12 12.5 14.5"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>FlowRubric</strong>
+          <span class="brand-sub">by CraftForGood</span>
+        </span>
+      </a>
+
+      <nav class="step-nav" aria-label="流程進度導覽">
+        <a href="#step-upload" class="step-pill" data-nav-step="upload">
+          <span class="step-dot">1</span>
+          <span class="step-label">① 上載截圖</span>
+        </a>
+        <span class="step-sep" aria-hidden="true">→</span>
+        <a href="#step-flow" class="step-pill" data-nav-step="flow">
+          <span class="step-dot">2</span>
+          <span class="step-label">② 互動畫布 ＆ 拼圖</span>
+        </a>
+        <span class="step-sep" aria-hidden="true">→</span>
+        <a href="#step-audit" class="step-pill" data-nav-step="audit">
+          <span class="step-dot">3</span>
+          <span class="step-label">③ AI 稽核</span>
+        </a>
+        <span class="step-sep" aria-hidden="true">→</span>
+        <a href="#step-report" class="step-pill" data-nav-step="report">
+          <span class="step-dot">4</span>
+          <span class="step-label">④ 報告 ＆ 匯出</span>
+        </a>
+      </nav>
+
+      <span class="privacy-badge" title="嚴格 CSP connect-src 'none'，所有圖片只留在本機記憶體">
+        <span class="privacy-dot"></span>
+        100% 本地 · 零上傳
+      </span>
+    </div>
+  </header>
+
+  <main id="top" class="page-main">
+    <!-- Hero Banner (2-Column Illustrated Editorial Split) -->
+    <section class="hero">
+      <div class="hero-grid">
+        <div class="hero-content">
+          <p class="hero-eyebrow">User Flow 畫布與 UX 稽核準則工具</p>
+          <h1>FlowRubric｜將截圖變成互動 User Flow 畫布與 UX 稽核報告</h1>
+          <p class="hero-lead">完全喺瀏覽器本地運作、零上傳、免 API Key。直接在網頁瀏覽互動 User Flow 並自動合併 ≤ 10 張拼圖，兼容 <strong>ChatGPT、Claude、Gemini 或任何支援圖片嘅 AI 工具</strong>，貼返 JSON 即時生成結構化報告。</p>
+          <div class="hero-cta-row">
+            <a href="#step-upload" class="btn btn-primary btn-lg">立即開始上載截圖</a>
+            <a href="#step-flow" class="btn btn-lg">先睇互動示範</a>
+          </div>
+          <p class="hero-meta-note">無需安裝 Obsidian · 嚴格 CSP <code>connect-src 'none'</code> · 100% 私隱保護</p>
+        </div>
+
+        <figure class="hero-media">
+          <img
+            src="./assets/hero-flowrubric.jpg"
+            alt="FlowRubric 編輯風插畫：平放於米白桌面的手機畫面流程與放大鏡檢視 UX 稽核重點"
+            width="1152"
+            height="864"
+          />
+        </figure>
+      </div>
+    </section>
+
+    <!-- How It Works — Compact 4-Column Integrated Card Row -->
+    <section class="workflow-strip" aria-label="四步驟運作流程">
+      <div class="workflow-steps-grid">
+        <article class="wf-card">
+          <div class="wf-card-top">
+            <span class="wf-icon wf-icon-teal" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>
+                <rect x="8.5" y="10.5" width="4" height="5.5" rx="0.8"/>
+                <rect x="13.5" y="10.5" width="4" height="5.5" rx="0.8"/>
+              </svg>
+            </span>
+          </div>
+          <div class="wf-head">
+            <span class="hero-step-num" aria-hidden="true">1</span>
+            <h3>放截圖 / ZIP</h3>
+          </div>
+          <p>拖入資料夾、多張圖片或 Flowsnap / Framesnip ZIP。</p>
+        </article>
+
+        <span class="wf-arrow" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="12" x2="20" y2="12"/><polyline points="14 6 20 12 14 18"/>
+          </svg>
+        </span>
+
+        <article class="wf-card">
+          <div class="wf-card-top">
+            <span class="wf-icon wf-icon-warm" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/>
+                <rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/>
+                <rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/>
+                <rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>
+              </svg>
+            </span>
+          </div>
+          <div class="wf-head">
+            <span class="hero-step-num" aria-hidden="true">2</span>
+            <h3>網頁即睇 Flow ＋ 自動拼圖</h3>
+          </div>
+          <p>直接平移縮放瀏覽，自動合併 ≤ 10 張拼圖。</p>
+        </article>
+
+        <span class="wf-arrow" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="12" x2="20" y2="12"/><polyline points="14 6 20 12 14 18"/>
+          </svg>
+        </span>
+
+        <article class="wf-card">
+          <div class="wf-card-top">
+            <span class="wf-icon wf-icon-teal" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/>
+                <path d="M19 16l.7 1.8L21.5 18.5l-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7L19 16z"/>
+              </svg>
+            </span>
+          </div>
+          <div class="wf-head">
+            <span class="hero-step-num" aria-hidden="true">3</span>
+            <h3>貼去任何 AI 工具</h3>
+          </div>
+          <p>兼容 ChatGPT、Claude、Gemini，零 API Key。</p>
+        </article>
+
+        <span class="wf-arrow" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="12" x2="20" y2="12"/><polyline points="14 6 20 12 14 18"/>
+          </svg>
+        </span>
+
+        <article class="wf-card">
+          <div class="wf-card-top">
+            <span class="wf-icon wf-icon-warm" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="4" y1="6" x2="12" y2="6"/>
+                <line x1="4" y1="12" x2="18" y2="12"/>
+                <line x1="4" y1="18" x2="15" y2="18"/>
+                <circle cx="17.5" cy="6" r="2"/>
+                <circle cx="20" cy="18" r="1.5"/>
+              </svg>
+            </span>
+          </div>
+          <div class="wf-head">
+            <span class="hero-step-num" aria-hidden="true">4</span>
+            <h3>貼返 JSON 睇完整報告</h3>
+          </div>
+          <p>即時更新嚴重度徽章、7 大維度與改善建議。</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Section ① Upload -->
+    <section id="step-upload" class="flow-section">
+      <div class="section-head">
+        <div class="section-title-group">
+          <span class="step-badge" id="badge-upload">①</span>
+          <div>
+            <h2>上載截圖或 ZIP</h2>
+            <p class="section-desc">支援整個資料夾（依子資料夾自動分泳道）、多張 PNG / JPG / WebP，或 Flowsnap / Framesnip 匯出的 .zip 壓縮檔。</p>
+          </div>
+        </div>
+        <span id="status-upload" class="done-badge hidden">✓ 已載入示範資料</span>
+      </div>
+
+      <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="拖放截圖、資料夾或 ZIP 到此處">
+        <div class="dropzone-icon" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </div>
+        <h3>拖放資料夾、多張圖片或 .zip 壓縮檔到此處</h3>
+        <p id="workspaceSummary" class="muted">目前載入：示範資料（FlowPulse ＆ MoveDesk・2 條泳道・10 張原創線框圖）</p>
+        <div class="dropzone-actions">
+          <button id="btnUploadFiles" class="btn btn-primary" type="button">選擇圖片或 ZIP</button>
+          <button id="btnUploadFolder" class="btn" type="button">選擇整個資料夾</button>
+          <button id="btnResetDemo" class="btn btn-quiet" type="button">載入示範資料（Demo）</button>
+        </div>
+      </div>
+
+      <input id="inputFolder" type="file" webkitdirectory multiple class="hidden" />
+      <input id="inputFiles" type="file" multiple accept=".png,.jpg,.jpeg,.webp,.zip,image/png,image/jpeg,image/webp,application/zip" class="hidden" />
+    </section>
+
+    <!-- Section ② Flow Canvas + Compact Contact Sheets -->
+    <section id="step-flow" class="flow-section is-alt">
+      <div class="section-head">
+        <div class="section-title-group">
+          <span class="step-badge" id="badge-flow">②</span>
+          <div>
+            <h2>互動 User Flow 畫布 ＆ 自動合併拼圖</h2>
+            <p class="section-desc">直接在網頁平移、縮放、拖曳換位，點擊畫面即睇稽核建議。</p>
+          </div>
+        </div>
+        <span id="status-flow" class="done-badge hidden">✓ 已就緒</span>
+      </div>
+
+      <!-- Optional AI suggested_order banner -->
+      <div id="suggestedOrderBanner" class="suggested-order-banner hidden" role="status">
+        <div>
+          <strong>AI 建議調整畫面順序</strong>
+          <span id="suggestedOrderText"></span>
+        </div>
+        <div class="suggested-order-actions">
+          <button id="btnApplySuggestedOrder" class="btn btn-primary btn-sm" type="button">套用建議排序</button>
+          <button id="btnDismissSuggestedOrder" class="btn btn-quiet btn-sm" type="button">忽略</button>
+        </div>
+      </div>
+
+      <!-- Canvas Toolbar: Visual Filter Pills + Edit Hints -->
+      <div class="canvas-toolbar">
+        <div id="canvasFilterBar" class="filter-pills" role="group" aria-label="按嚴重度聚光篩選畫面">
+          <button type="button" class="filter-pill is-active" data-canvas-filter="all">全部</button>
+          <button type="button" class="filter-pill sev-high" data-canvas-filter="high">3–4 嚴重</button>
+          <button type="button" class="filter-pill sev-2" data-canvas-filter="2">2 中等</button>
+          <button type="button" class="filter-pill sev-1" data-canvas-filter="1">1 輕微</button>
+          <button type="button" class="filter-pill sev-0" data-canvas-filter="0">0 亮點</button>
+        </div>
+        <span class="canvas-edit-hint">拖曳卡片換位 · 點擊箭頭切換連續／斷開</span>
+      </div>
+
+      <!-- Interactive Canvas Frame -->
+      <div class="canvas-shell">
+        <div id="canvasViewport" class="canvas-viewport" aria-label="User Flow 互動畫布">
+          <div id="canvasStage" class="canvas-stage">
+            <div id="swimlanesContainer" class="swimlanes-container"></div>
+          </div>
+
+          <div class="canvas-hint-chip" aria-hidden="true">拖曳平移 · Ctrl/Cmd + 滾輪縮放</div>
+          <div id="canvasScrollHint" class="canvas-scroll-hint hidden" role="status" aria-live="polite">按住 Ctrl / Cmd + 滾輪縮放畫布，或用右下角 +/− 按鈕</div>
+
+          <div class="legend-bar" aria-label="嚴重度圖例">
+            <span class="legend-item"><span class="sev-dot sev-0"></span>0 亮點</span>
+            <span class="legend-item"><span class="sev-dot sev-1"></span>1 輕微</span>
+            <span class="legend-item"><span class="sev-dot sev-2"></span>2 中等</span>
+            <span class="legend-item"><span class="sev-dot sev-3"></span>3 嚴重</span>
+            <span class="legend-item"><span class="sev-dot sev-4"></span>4 阻斷</span>
+          </div>
+
+          <div class="zoom-controls" aria-label="畫布縮放控制">
+            <button id="btnZoomOut" class="zoom-btn" type="button" title="縮小">−</button>
+            <span id="zoomReadout" class="zoom-readout">100%</span>
+            <button id="btnZoomIn" class="zoom-btn" type="button" title="放大">+</button>
+            <button id="btnZoomFit" class="zoom-btn fit-btn" type="button" title="自動縮放至全部可見">Fit</button>
+          </div>
+        </div>
+
+        <!-- Inline/Side Screen Detail Panel -->
+        <aside id="detailPanel" class="detail-panel hidden" aria-label="畫面詳情面板">
+          <div class="detail-header">
+            <div class="detail-title-wrap">
+              <span id="detailLaneTag" class="lane-tag"></span>
+              <h3 id="detailFilename" class="detail-title"></h3>
+            </div>
+            <button id="btnCloseDetail" class="icon-btn" type="button" aria-label="關閉詳情">✕</button>
+          </div>
+          <div class="detail-nav">
+            <button id="btnDetailPrev" class="btn btn-sm" type="button">← 上一張</button>
+            <span id="detailCounter" class="mono-meta"></span>
+            <button id="btnDetailNext" class="btn btn-sm" type="button">下一張 →</button>
+          </div>
+          <div class="detail-body">
+            <div class="detail-image-box">
+              <img id="detailImage" src="" alt="所選畫面預覽" />
+            </div>
+            <div>
+              <h4 class="sub-heading">關聯稽核發現</h4>
+              <div id="detailFindings" class="findings-stack"></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Compact Single-Row Contact Sheets Strip -->
+      <div class="subcard subcard-compact">
+        <div class="subcard-head">
+          <div>
+            <h3>自動合併拼圖（嚴格 ≤ 10 張，兼容 Gemini / ChatGPT / Claude）</h3>
+            <p class="muted">每格頂部印有 <code>[泳道] 檔名</code>，拖曳換位後會自動更新拼圖順序。</p>
+          </div>
+          <div class="subcard-actions">
+            <span id="sheetStatusPill" class="status-pill">準備產生拼圖…</span>
+            <button id="btnDownloadAllSheets" class="btn btn-primary btn-sm" type="button">下載全部拼圖</button>
+          </div>
+        </div>
+
+        <div id="batchSwitcherWrap" class="batch-bar hidden" role="group" aria-label="拼圖批次切換">
+          <span class="batch-label">偵測到超過 250 張截圖，已自動分批（每批 ≤ 10 張拼圖）：</span>
+          <div id="batchButtons" class="batch-buttons"></div>
+        </div>
+
+        <div id="sheetsGrid" class="sheets-strip" aria-label="自動合併拼圖水平捲動預覽"></div>
+      </div>
+    </section>
+
+    <!-- Section ③ AI Audit (Cross-Platform, No API Key) -->
+    <section id="step-audit" class="flow-section">
+      <div class="section-head">
+        <div class="section-title-group">
+          <span class="step-badge" id="badge-audit">③</span>
+          <div>
+            <h2>跨平台 AI 稽核（適用所有支援圖片嘅 AI 工具）</h2>
+            <p class="section-desc">無需綁定信用卡或申請 API Key，直接將拼圖與通用 Prompt 貼去 <strong>Gemini、ChatGPT、Claude 或任何支援上傳圖片嘅 AI 工具</strong>即可完成專業 UX 稽核。</p>
+          </div>
+        </div>
+        <span id="status-audit" class="done-badge hidden">✓ 已套用稽核 JSON</span>
+      </div>
+
+      <!-- 4-step Micro Tutorial -->
+      <ol class="micro-tutorial">
+        <li>
+          <span class="tut-num">1</span>
+          <div>
+            <strong>下載上方全部拼圖 JPEG</strong>
+            <span>已自動按總數選擇 2×2 / 4×4 / 5×5，確保單批永遠 ≤ 10 張。</span>
+          </div>
+        </li>
+        <li>
+          <span class="tut-num">2</span>
+          <div>
+            <strong>點擊下方「複製通用稽核 Prompt」</strong>
+            <span>Prompt 已自動填入你的泳道名稱、精確檔名清單與評分準則。</span>
+          </div>
+        </li>
+        <li>
+          <span class="tut-num">3</span>
+          <div>
+            <strong>打開你常用的 AI 工具貼上</strong>
+            <span>適用於 Gemini、ChatGPT、Claude 等：上載該批拼圖＋貼上 Prompt（超過 250 張請分批）。</span>
+          </div>
+        </li>
+        <li>
+          <span class="tut-num">4</span>
+          <div>
+            <strong>貼返 JSON 並按「套用稽核結果」</strong>
+            <span>系統會自動清除 <code>```json</code> 標記並即時更新上方畫布與下方報告。</span>
+          </div>
+        </li>
+      </ol>
+
+      <div class="audit-grid">
+        <!-- Left: Prompt -->
+        <div class="subcard">
+          <div class="subcard-head">
+            <div>
+              <h3>步驟 A：通用稽核 Prompt</h3>
+              <p id="promptBatchNote" class="muted">含 Nielsen 0–4 嚴重度量表、7 大 UX 維度與嚴格 JSON 格式</p>
+            </div>
+            <button id="btnCopyPrompt" class="btn btn-primary" type="button">複製通用稽核 Prompt</button>
+          </div>
+          <textarea id="promptTextarea" class="code-textarea" readonly spellcheck="false" aria-label="UX 稽核 Prompt 內容"></textarea>
+        </div>
+
+        <!-- Right: Paste JSON -->
+        <div class="subcard">
+          <div class="subcard-head">
+            <div>
+              <h3>步驟 B：貼上 AI 回傳的 JSON</h3>
+              <p class="muted">支援直接貼上、拖放或上載 <code>.json</code> 檔案。</p>
+            </div>
+            <div class="subcard-actions">
+              <button id="btnSampleJson" class="btn btn-sm" type="button">用範例 JSON 試跑一次</button>
+              <button id="btnUploadJson" class="btn btn-sm" type="button">上載 .json</button>
+            </div>
+          </div>
+          <input id="inputJsonFile" type="file" accept=".json,application/json" class="hidden" />
+          <div id="jsonError" class="inline-error hidden" role="alert"></div>
+          <textarea id="jsonTextarea" class="code-textarea" placeholder="把 AI 工具（Gemini / ChatGPT / Claude 等）回傳的 JSON 貼到這裡（會自動移除 ```json 標記）…" spellcheck="false" aria-label="貼上稽核 JSON"></textarea>
+          <div class="card-cta-row">
+            <button id="btnApplyJson" class="btn btn-primary" type="button">套用稽核結果</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section ④ Compact Summary & Optional Export -->
+    <section id="step-report" class="flow-section is-alt">
+      <div class="section-head">
+        <div class="section-title-group">
+          <span class="step-badge" id="badge-report">④</span>
+          <div>
+            <h2>稽核總覽 ＆ 選擇性匯出</h2>
+            <p id="reportProjectSubtitle" class="section-desc">一眼掃讀綜合評分、維度長條圖與亮點／避雷重點。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compact Summary Card -->
+      <div class="subcard summary-shell">
+        <div id="reportSynthesis" class="synthesis-wrap"></div>
+
+        <!-- Collapsed Raw Findings Accordion (off by default) -->
+        <details id="rawFindingsAccordion" class="raw-findings-accordion">
+          <summary id="rawFindingsSummary">展開完整文字清單（0 條）</summary>
+          <div class="accordion-body">
+            <div class="report-filters">
+              <label class="filter-field">
+                <span>泳道</span>
+                <select id="filterLane"></select>
+              </label>
+              <label class="filter-field">
+                <span>嚴重度</span>
+                <select id="filterSeverity">
+                  <option value="all">全部（0–4）</option>
+                  <option value="4">4 · 阻斷（Blocker）</option>
+                  <option value="3">3 · 嚴重（High）</option>
+                  <option value="2">2 · 中等（Medium）</option>
+                  <option value="1">1 · 輕微（Minor）</option>
+                  <option value="0">0 · 亮點（Highlight）</option>
+                </select>
+              </label>
+              <span id="reportFilterCount" class="mono-meta"></span>
+            </div>
+            <div id="reportFindings" class="report-findings"></div>
+          </div>
+        </details>
+
+        <!-- Calm Optional Export Footer Toolbar -->
+        <div class="export-toolbar">
+          <span class="export-toolbar-label">選擇性本機備份：</span>
+          <div class="export-row">
+            <button id="btnExportMarkdown" class="btn btn-sm" type="button">Markdown 報告 (.md)</button>
+            <button id="btnExportJson" class="btn btn-sm" type="button">audit.json</button>
+            <button id="btnExportCanvas" class="btn btn-quiet btn-sm" type="button">Obsidian .canvas（選填備份）</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section ⑤ FAQ -->
+    <section id="faq" class="flow-section">
+      <div class="section-head">
+        <div class="section-title-group">
+          <span class="step-badge" aria-hidden="true">?</span>
+          <div>
+            <h2>常見問題（FAQ）</h2>
+            <p class="section-desc">關於私隱安全、拼圖張數限制、支援格式與 Obsidian 匯出的快速解答。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>我的截圖會被上傳到伺服器嗎？真的 100% 安全嗎？</summary>
+          <p>絕對不會。FlowRubric 透過嚴格的瀏覽器安全政策（<code>Content-Security-Policy: connect-src 'none'</code>）在技術層面封鎖所有對外網絡請求，所有圖片解壓、畫布渲染與自動拼圖完全只在你的瀏覽器記憶體內完成。</p>
+        </details>
+        <details class="faq-item">
+          <summary>為什麼自動合併拼圖會限制在 10 張以內？</summary>
+          <p>因為大多數 AI 工具（包括 Gemini、ChatGPT、Claude）單次對話上載圖片的常見上限約為 10 張（或更少時最穩定）。FlowRubric 會根據截圖總數自動調整網格（<code>2×2</code>、<code>4×4</code> 或 <code>5×5</code>），超過 250 張則自動分批，確保每一批永遠 ≤ 10 張拼圖。</p>
+        </details>
+        <details class="faq-item">
+          <summary>一定要安裝 Obsidian 才能瀏覽 User Flow 嗎？</summary>
+          <p>完全不需要。FlowRubric 直接在網頁內嵌入完整的互動 User Flow 畫布，支援平移、縮放、自動適配（Fit）、泳道分組與點擊查看嚴重度與改善建議。<code>Obsidian .canvas</code> 只是供進階用戶選擇性備份之用。</p>
+        </details>
+        <details class="faq-item">
+          <summary>支援哪些檔案格式與匯入方式？</summary>
+          <p>支援拖放或選擇多張 PNG、JPG、JPEG、WebP 圖片、整個資料夾（依子資料夾自動分泳道），以及由 Flowsnap 或 Framesnip 匯出的 <code>.zip</code> 壓縮檔（支援讀取 <code>manifest.json</code> 自動排序）。</p>
+        </details>
+        <details class="faq-item">
+          <summary>為什麼不需要輸入 API Key 也能做 AI UX 稽核？</summary>
+          <p>FlowRubric 採用零成本的「拼圖 → 複製通用 Prompt → 貼上 JSON」工作流，你可以將本機產生的拼圖與結構化 Prompt 貼到任何已登入的 AI 對話視窗（Gemini、ChatGPT、Claude 等），再把 AI 回傳的 JSON 貼回來即可即時渲染報告，無須綁卡或外洩任何 API Key。</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>FlowRubric by CraftForGood · User Flow 畫布與 UX 稽核準則工具</span>
+    <span>100% 本地處理 · 嚴格 CSP <code>connect-src 'none'</code> · 零上傳</span>
+  </footer>
+
+  <!-- Contact Sheet Lightbox -->
+  <div id="sheetLightbox" class="lightbox-overlay hidden" role="dialog" aria-modal="true" aria-label="拼圖放大預覽">
+    <div class="lightbox-dialog">
+      <div class="lightbox-header">
+        <strong id="lightboxTitle" class="mono-meta"></strong>
+        <div class="subcard-actions">
+          <button id="btnLightboxDownload" class="btn btn-primary btn-sm" type="button">下載此拼圖</button>
+          <button id="btnCloseLightbox" class="icon-btn" type="button" aria-label="關閉預覽">✕</button>
+        </div>
+      </div>
+      <div class="lightbox-body">
+        <img id="lightboxImage" src="" alt="拼圖放大預覽" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+</body>
+</html>
